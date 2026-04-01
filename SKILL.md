@@ -36,14 +36,16 @@ const darkSvg = renderMermaidSVG(diagramText, { bg: '#1e1e2e', fg: '#cdd6f4' });
 
 ## Choosing a Diagram Type
 
-| Goal | Diagram Type | Syntax Prefix |
-|------|-------------|---------------|
-| Process flows, decision trees, DAGs | Flowchart | `graph TD` / `graph LR` |
-| State machines, object lifecycles | State | `stateDiagram-v2` |
-| Time-ordered message exchanges | Sequence | `sequenceDiagram` |
-| OOP class hierarchies, relationships | Class | `classDiagram` |
-| Database schemas, entity relationships | ER | `erDiagram` |
-| Bar charts, line charts, data viz | XY Chart | `xychart-beta` |
+| Goal | Diagram Type | Syntax Prefix | Use When |
+|------|-------------|---------------|----------|
+| Process flows, decision trees, DAGs | Flowchart | `graph TD` / `graph LR` | Content describes steps, stages, or sequences of actions |
+| State machines, object lifecycles | State | `stateDiagram-v2` | Content describes states and transitions between them |
+| Time-ordered message exchanges | Sequence | `sequenceDiagram` | Interactions between actors/systems over time |
+| OOP class hierarchies, relationships | Class | `classDiagram` | Object-oriented design, inheritance, associations |
+| Database schemas, entity relationships | ER | `erDiagram` | Database design, entity-relationship modeling |
+| Bar charts, line charts, data viz | XY Chart | `xychart-beta` | Quantitative data, trends, comparisons |
+
+**Layout direction:** Use `graph TB` (vertical) for hierarchies and sequential flows; `graph LR` (horizontal) for timelines and wide displays.
 
 See [diagram-syntax.md](references/diagram-syntax.md) for complete syntax examples per type.
 
@@ -150,3 +152,154 @@ import { parseMermaid } from 'beautiful-mermaid';
 // Returns MermaidGraph: { nodes, edges, subgraphs, classDefs, nodeStyles, classAssignments, linkStyles }
 const graph = parseMermaid(`graph TD; A --> B`);
 ```
+
+---
+
+## Diagram Design
+
+**Diagrams should argue, not display.** A good diagram shows relationships, causality, and flow that words alone can't express.
+
+**Isomorphism test:** If you removed all text, would the structure alone communicate the concept? If not, redesign.
+
+**Depth assessment — choose one:**
+- **Simple/conceptual:** Abstract labels, relationships (mental models, philosophies, quick overviews)
+- **Technical/educational:** Real component names, concrete step labels, decision conditions shown explicitly
+
+**Visual pattern selection:**
+
+| If the concept... | Use this structure |
+|-------------------|--------------------|
+| Spawns multiple outputs | Fan-out (hub → spokes) |
+| Combines inputs | Convergence (arrows merging) |
+| Loops or improves | Cycle (arrow returning to start) |
+| Transforms input to output | Assembly line (before → process → after) |
+| Compares two things | Side-by-side subgraphs |
+| Has phases | Swimlane subgraphs |
+| Has hierarchy | Tree (top-down graph) |
+
+Each major concept should use a **different** visual structure — avoid uniform boxes.
+
+---
+
+## Critical Syntax Rules
+
+These four rules prevent the most common parse errors. See [syntax-rules.md](references/syntax-rules.md) for the full reference.
+
+**Rule 1 — No `number. space` in node text:**
+```
+❌ [1. Perception]    → Parse error: Unsupported markdown: list
+✅ [1.Perception]  ✅ [① Perception]  ✅ [Step 1: Perception]
+```
+
+**Rule 2 — Subgraph names with spaces need ID format:**
+```
+❌ subgraph AI Agent Core
+✅ subgraph agent["AI Agent Core"]
+✅ Title --> agent    (reference by ID, not display name)
+```
+
+**Rule 3 — Special characters in node text:**
+```
+✅ ["Text with spaces"]
+✅ 『』 instead of "quotes"   ✅ 「」 instead of (parens)
+✅ <br/> only inside ((Circle<br/>nodes))
+```
+
+**Rule 4 — Reference nodes by ID only:**
+```
+A[Display Text]
+✅ A --> B       ❌ Display Text --> Other Text
+```
+
+---
+
+## Mermaid Style Color Defaults
+
+Use these semantic colors in `style` declarations for consistent, professional diagrams:
+
+| Role | Fill | Stroke |
+|------|------|--------|
+| Start / input | `#d3f9d8` | `#2f9e44` |
+| End / output / success | `#c5f6fa` | `#0c8599` |
+| Decision / branch | `#fff4e6` | `#e67700` |
+| Process / action | `#e5dbff` | `#5f3dc4` |
+| Storage / data / memory | `#fff3bf` | `#e67700` |
+| Warning / error | `#ffe3e3` | `#c92a2a` |
+| External / optional / neutral | `#f8f9fa` | `#868e96` |
+
+```mermaid
+graph TD
+    A[Start] --> D{Decision?}
+    D -->|Yes| C[Do it]
+    D -->|No| E[Skip]
+
+    style A fill:#d3f9d8,stroke:#2f9e44,stroke-width:2px
+    style D fill:#fff4e6,stroke:#e67700,stroke-width:2px
+    style C fill:#c5f6fa,stroke:#0c8599,stroke-width:2px
+    style E fill:#f8f9fa,stroke:#868e96,stroke-width:1px
+```
+
+---
+
+## Common Patterns
+
+### Swimlane
+```mermaid
+graph TB
+    subgraph user["User"]
+        A[Request] --> B[Wait]
+    end
+    subgraph system["System"]
+        C[Process] --> D[Respond]
+    end
+    B --> C
+```
+
+### Feedback Loop
+```mermaid
+graph TB
+    A[Input] --> B[Process]
+    B --> C[Output]
+    C -.->|Feedback| A
+```
+
+### Hub and Spoke
+```mermaid
+graph TB
+    Hub[Central]
+    A[Source 1] --> Hub
+    B[Source 2] --> Hub
+    Hub --> Out[Result]
+```
+
+### Comparison
+```mermaid
+graph TB
+    T[Comparison]
+    subgraph left["Option A"]
+        A1[Feature 1]
+        A2[Feature 2]
+    end
+    subgraph right["Option B"]
+        B1[Feature 1]
+        B2[Feature 2]
+    end
+    T --> left
+    T --> right
+```
+
+---
+
+## Quality Checklist
+
+Before finalizing any diagram:
+
+- [ ] No `number. space` patterns in node text
+- [ ] All subgraphs with spaces use `id["Display Name"]` format
+- [ ] All node references use IDs, not display text
+- [ ] All arrows use valid syntax (`-->`, `-.->`, `==>`)
+- [ ] Direction explicitly set (`graph TB` / `graph LR`)
+- [ ] No unescaped `"` or `()` in node text
+- [ ] Style declarations use valid hex colors
+- [ ] No emoji in node text — use color coding or text labels instead
+- [ ] Diagram argues/shows a relationship, not just labels boxes
