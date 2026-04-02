@@ -116,7 +116,13 @@ svgEl.style.setProperty('--fg', '#cdd6f4');
 ## Obsidian Integration
 
 **Primary approach — Beautiful Mermaid plugin:**
-Install the Beautiful Mermaid Obsidian plugin. It intercepts all ` ```mermaid ` blocks automatically, rendering them with beautiful-mermaid. In auto mode it maps Obsidian's CSS variables to diagram colors so the output follows your vault theme live. No script or manual step required — just write Mermaid syntax as normal.
+Install the Beautiful Mermaid Obsidian plugin (`darthkamal/obsidian-beautiful-mermaid`). It intercepts all ` ```mermaid ` blocks automatically in both **Reading Mode** and **Live Preview**, rendering them with beautiful-mermaid. In auto mode it maps Obsidian's CSS variables to diagram colors so the output follows your vault theme live. No script or manual step required — just write Mermaid syntax as normal.
+
+Each rendered diagram includes a toolbar with:
+- **Pan and zoom** — scroll, pinch, toolbar buttons, double-click to reset
+- **SVG** — copies the raw SVG to clipboard
+- **PNG** — copies a 2× resolution PNG to clipboard
+- **Excalidraw** — converts the diagram to a fully editable `.excalidraw.md` file saved to the vault root and opened immediately in the Excalidraw plugin
 
 **Secondary approach — SVG file embedding (no plugin):**
 Generate SVG files from a Node.js script and embed them in notes:
